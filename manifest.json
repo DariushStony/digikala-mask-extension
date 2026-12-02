@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "Digikala Value Mask",
+  "version": "0.1.0",
+  "description": "Masks your wallet balance, gold/silver value, and DigiCoin count on your Digikala profile page by default, with a one-click toggle to reveal them.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.digikala.com/profile/*"],
+      "css": ["content.css"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "host_permissions": ["https://www.digikala.com/profile/*"],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "digikala-value-mask@REDACTED.example",
+      "strict_min_version": "109.0"
+    }
+  }
+}

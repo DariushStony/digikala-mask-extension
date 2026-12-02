@@ -1,0 +1,34 @@
+.dkm-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-inline-end: 8px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  vertical-align: middle;
+  color: inherit;
+  flex: 0 0 auto;
+}
+
+.dkm-toggle-btn:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.dkm-toggle-btn svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+.dkm-masked-value {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  vertical-align: bottom;
+  letter-spacing: 1px;
+}
