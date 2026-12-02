@@ -15,19 +15,26 @@ listed.
 Nothing is collected or sent anywhere — see [PRIVACY.md](PRIVACY.md). See
 [docs/architecture.md](docs/architecture.md) for how it's put together.
 
-## Load unpacked (Chrome / Edge)
+## Install
+
+Grab the zip from the [latest release](../../releases/latest) and unzip
+it, or just use this folder if you cloned the repo.
+
+### Chrome / Edge
 
 1. Go to `chrome://extensions`.
 2. Enable "Developer mode" (top right).
-3. Click "Load unpacked" and select this folder.
+3. Click "Load unpacked" and select the unzipped folder.
 4. Open your Digikala profile page to test.
 
-## Load temporarily (Firefox)
+### Firefox
 
 1. Go to `about:debugging#/runtime/this-firefox`.
-2. Click "Load Temporary Add-on…" and select `manifest.json` in this folder.
+2. Click "Load Temporary Add-on…" and select `manifest.json` inside the
+   unzipped folder.
 3. Open your Digikala profile page to test.
-   (Temporary add-ons are removed when Firefox restarts.)
+   (Temporary add-ons are removed when Firefox restarts, so you'll need
+   to reload it next time you open Firefox.)
 
 ## Development
 
@@ -48,3 +55,15 @@ pnpm lint      # oxlint
   [package.json](package.json)).
 - No environment variables are needed to run or test this extension —
   see [.env.example](.env.example) for what's there and why.
+
+## Releasing
+
+1. Bump `version` in both `manifest.json` and `package.json` (they must
+   match).
+2. Commit, then tag and push: `git tag vX.Y.Z && git push --tags`.
+3. The [release workflow](.github/workflows/release.yml) runs
+   format/lint checks, verifies the tag matches `manifest.json`'s
+   version, zips `manifest.json`, `content.css`, `src/`, `icons/`, and
+   `PRIVACY.md`, and attaches that zip to a new GitHub Release — share
+   that release's link with whoever needs to install it (see
+   [Install](#install) above).
