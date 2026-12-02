@@ -26,9 +26,14 @@
 
   var PANEL_SELECTOR = '[data-testid="profile-balances-panel"]';
 
+  var PROFILE_PATH_PATTERN = /^\/profile(\/|$)/;
+
   window.DKM.config = {
     MASK: MASK,
     BUILT_IN_TARGETS: BUILT_IN_TARGETS,
     PANEL_SELECTOR: PANEL_SELECTOR,
+    isProfilePath: function (pathname) {
+      return PROFILE_PATH_PATTERN.test(pathname);
+    },
   };
 })();

@@ -2,6 +2,20 @@
  * Composition root: wires the modules above into the running extension.
  * Owns the `masked` flag, the MutationObserver, and SPA-navigation
  * handling; delegates everything else.
+ *
+ * This script is injected on every digikala.com page (not just
+ * /profile/*), because Digikala is a single-page app: navigating from,
+ * say, the homepage to your profile is a client-side route change, not a
+ * real page load, so a script scoped only to /profile/* would never get
+ * injected in time. Everything below is a no-op outside /profile/*.
+ *
+ * Content scripts run in an isolated JS world: overriding
+ * history.pushState/replaceState here would only intercept calls made
+ * from *our* world, not the page's own router (Next.js) calling the
+ * real pushState in its own world — so that trick can't detect its
+ * navigations. A MutationObserver works regardless of which world
+ * caused a DOM change, so that (plus `popstate`, for real back/forward)
+ * is what this relies on instead.
  */
 (function () {
   "use strict";
@@ -14,6 +28,7 @@
   var masked = preferenceStore.getMasked();
   var registry = new TargetRegistry();
   var toggleButton = null;
+  var lastPath = location.pathname;
 
   function ensureToggleButton() {
     if (toggleButton && toggleButton.isMounted()) return;
@@ -38,6 +53,13 @@
   }
 
   function tick() {
+    if (location.pathname !== lastPath) {
+      lastPath = location.pathname;
+      toggleButton = null; // the old button's anchor may be gone/stale
+    }
+
+    if (!config.isProfilePath(location.pathname)) return;
+
     registry.refresh();
     ensureToggleButton();
     applyAll();
@@ -60,38 +82,16 @@
     });
   }
 
+  // Always watching, not just on /profile/* — otherwise there would be
+  // no observer running yet to notice navigating into /profile/* in the
+  // first place. `tick()` itself no-ops instantly off the profile path.
   var observer = new MutationObserver(scheduleTick);
   observer.observe(document.documentElement, {
     childList: true,
     subtree: true,
     characterData: true,
   });
-
-  // The 3 values live on an SPA route under /profile/*; re-resolve them
-  // on navigation without touching `masked` (that's the user's saved
-  // preference, not something navigation should reset).
-  var lastPath = location.pathname;
-  function checkPathChange() {
-    if (location.pathname !== lastPath) {
-      lastPath = location.pathname;
-      toggleButton = null;
-      tick();
-    }
-  }
-  window.addEventListener("popstate", checkPathChange);
-
-  var originalPushState = history.pushState;
-  history.pushState = function () {
-    var result = originalPushState.apply(this, arguments);
-    checkPathChange();
-    return result;
-  };
-  var originalReplaceState = history.replaceState;
-  history.replaceState = function () {
-    var result = originalReplaceState.apply(this, arguments);
-    checkPathChange();
-    return result;
-  };
+  window.addEventListener("popstate", scheduleTick);
 
   tick();
 })();

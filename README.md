@@ -1,10 +1,13 @@
 # Digikala Value Mask
 
-Masks three financial values on your Digikala profile page
-(`https://www.digikala.com/profile/*`) by default — wallet balance,
-gold/silver digital value, DigiCoin count — with one eye-icon toggle to
-show/hide all three at once. Your choice is remembered (`localStorage`)
-across reloads; masked is the default until you choose otherwise.
+Masks three financial values on your Digikala profile page — wallet
+balance, gold/silver digital value, DigiCoin count — by default, with
+one eye-icon toggle to show/hide all three at once. Your choice is
+remembered (`localStorage`) across reloads; masked is the default until
+you choose otherwise. Works whether you load the profile page directly
+or navigate there from elsewhere on the site (see
+[docs/architecture.md](docs/architecture.md) for why that needs the
+content script present on all of `digikala.com`, not just `/profile/*`).
 
 Nothing is collected or sent anywhere — see [PRIVACY.md](PRIVACY.md). See
 [docs/architecture.md](docs/architecture.md) for how it's put together.

@@ -10,7 +10,7 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://www.digikala.com/profile/*"],
+      "matches": ["https://www.digikala.com/*", "https://digikala.com/*"],
       "css": ["content.css"],
       "js": [
         "src/config.js",
