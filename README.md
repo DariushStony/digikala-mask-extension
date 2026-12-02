@@ -1,14 +1,13 @@
 # Digikala Value Mask
 
 Masks three financial values on your Digikala profile page
-(`https://www.digikala.com/profile/*`) by default, with a single eye-icon
-toggle to show/hide all three at once:
+(`https://www.digikala.com/profile/*`) by default — wallet balance,
+gold/silver digital value, DigiCoin count — plus an element picker
+(click the toolbar icon) to mask any other element on any site. One
+eye-icon toggle shows/hides everything at once.
 
-1. Wallet balance
-2. Gold/silver digital value
-3. DigiCoin count
-
-Nothing is collected or sent anywhere — see [PRIVACY.md](PRIVACY.md).
+Nothing is collected or sent anywhere — see [PRIVACY.md](PRIVACY.md). See
+[docs/architecture.md](docs/architecture.md) for how it's put together.
 
 ## Load unpacked (Chrome / Edge)
 
@@ -23,3 +22,23 @@ Nothing is collected or sent anywhere — see [PRIVACY.md](PRIVACY.md).
 2. Click "Load Temporary Add-on…" and select `manifest.json` in this folder.
 3. Open your Digikala profile page to test.
    (Temporary add-ons are removed when Firefox restarts.)
+
+## Development
+
+Requires [pnpm](https://pnpm.io) and the Node version in [.nvmrc](.nvmrc)
+(`nvm use`).
+
+```bash
+pnpm install   # also sets up the git hooks (husky)
+pnpm format    # prettier --write
+pnpm lint      # oxlint
+```
+
+- Commits are linted with [commitlint](commitlint.config.js)
+  ([Conventional Commits](https://www.conventionalcommits.org/)) via a
+  `commit-msg` hook.
+- Staged files are formatted/linted automatically on commit via
+  `lint-staged` (see `pre-commit` hook and the `lint-staged` field in
+  [package.json](package.json)).
+- No environment variables are needed to run or test this extension —
+  see [.env.example](.env.example) for what's there and why.

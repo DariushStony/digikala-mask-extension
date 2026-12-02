@@ -1,22 +1,39 @@
 {
   "manifest_version": 3,
   "name": "Digikala Value Mask",
-  "version": "0.1.0",
-  "description": "Masks your wallet balance, gold/silver value, and DigiCoin count on your Digikala profile page by default, with a one-click toggle to reveal them.",
+  "version": "0.2.0",
+  "description": "Masks your Digikala wallet balance, gold/silver value, and DigiCoin count by default, plus a picker to mask any element on any site, with a one-click toggle to reveal them all.",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "permissions": ["storage"],
   "content_scripts": [
     {
-      "matches": ["https://www.digikala.com/profile/*"],
+      "matches": ["<all_urls>"],
       "css": ["content.css"],
-      "js": ["content.js"],
+      "js": [
+        "src/config.js",
+        "src/utils/dom.js",
+        "src/storage/custom-mask-store.js",
+        "src/core/mask-target.js",
+        "src/core/target-registry.js",
+        "src/picker/element-picker.js",
+        "src/ui/toggle-button.js",
+        "src/content.js"
+      ],
       "run_at": "document_idle"
     }
   ],
-  "host_permissions": ["https://www.digikala.com/profile/*"],
   "browser_specific_settings": {
     "gecko": {
       "id": "digikala-value-mask@REDACTED.example",
