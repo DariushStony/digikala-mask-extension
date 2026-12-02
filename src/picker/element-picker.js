@@ -36,7 +36,7 @@
     this.banner = document.createElement("div");
     this.banner.className = "dkm-picker-banner";
     this.banner.textContent =
-      "حالت انتخاب فعال است — روی هر بخشی کلیک کنید تا مخفی شود. Esc = پایان";
+      "Pick mode: click any part of the page to mask it. Esc to stop.";
     document.documentElement.appendChild(this.banner);
 
     document.addEventListener("mousemove", this.handleMouseMove, true);

@@ -42,7 +42,7 @@
   ToggleButton.prototype.setMaskedState = function (masked) {
     if (!this.el) return;
     this.el.innerHTML = masked ? EYE_CLOSED_SVG : EYE_OPEN_SVG;
-    var label = masked ? "نمایش مقادیر مالی" : "مخفی‌کردن مقادیر مالی";
+    var label = masked ? "Show masked values" : "Hide masked values";
     this.el.setAttribute("aria-label", label);
     this.el.setAttribute("title", label);
   };
