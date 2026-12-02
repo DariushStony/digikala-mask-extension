@@ -16,14 +16,28 @@ modules available to an unbundled content script).
 | `src/ui/toggle-button.js`              | `ToggleButton`: the eye-icon button's rendering only.                                                                           |
 | `src/content.js`                       | Composition root — wires the above together, owns the `masked` flag, the MutationObserver, and SPA-navigation re-resolution.    |
 
-## Why the content script runs on all of digikala.com
+## Why the content script runs on specific hosts, not just /profile/*
 
-`manifest.json` matches `https://www.digikala.com/*`, not just
-`/profile/*`. Digikala is a single-page app, so navigating from any other
-page to your profile is a client-side route change (`history.pushState`),
-not a real page load — Chrome only (re-)injects content scripts on real
-navigations, so a script scoped to `/profile/*` would never be present
-when you arrive that way, only on a direct load or a manual refresh.
+`manifest.json` matches whole hosts — `digikala.com`, `www.digikala.com`,
+`demo.digikala.com`, `*.alamut.digikala.com` (plus `http://` for each)
+— not just `/profile/*` on the main site, and deliberately as an
+allowlist of exact hosts rather than a `*.digikala.com` wildcard. Two
+separate reasons:
+
+1. Digikala is a single-page app, so navigating from any other page to
+   your profile is a client-side route change (`history.pushState`),
+   not a real page load — Chrome only (re-)injects content scripts on
+   real navigations, so a script scoped to `/profile/*` would never be
+   present when you arrive that way, only on a direct load or a manual
+   refresh. The script needs to be present on the whole host to catch
+   that.
+2. The three `data-testid`s this extension looks for also exist on
+   other hosts that run the same frontend — demo and the internal
+   Alamut staging environment — so those are listed too. A bare
+   `*.digikala.com` wildcard would also match unrelated internal
+   subdomains (e.g. `admin.digikala.com`) that are different
+   applications entirely and have nothing for this extension to find;
+   listing exact hosts keeps it off those on purpose.
 
 The `MutationObserver` runs on every page, not only while on a profile
 path. It has to: content scripts run in an isolated JS world, so
@@ -53,7 +67,8 @@ per batch of mutations.
 ## Persistence
 
 The show/hide choice is stored in `localStorage` under
-`dkm_masked_preference` (`"true"`/`"false"`), scoped to the
-`digikala.com` origin. Masked is the default — if nothing is stored yet,
-or storage is unavailable, the values start masked. Nothing else is
-persisted. See [../PRIVACY.md](../PRIVACY.md).
+`dkm_masked_preference` (`"true"`/`"false"`). `localStorage` is scoped
+per-origin, so each subdomain (the main site, a demo/staging host, etc.)
+remembers its own choice independently. Masked is the default — if
+nothing is stored yet, or storage is unavailable, the values start
+masked. Nothing else is persisted. See [../PRIVACY.md](../PRIVACY.md).
