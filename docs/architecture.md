@@ -7,39 +7,32 @@ modules available to an unbundled content script).
 
 ## Modules
 
-| File                               | Responsibility                                                                                                                |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `src/config.js`                    | Constants: the built-in Digikala selectors, the mask string, storage key, page-key helper.                                    |
-| `src/utils/dom.js`                 | Pure DOM helpers: building/resolving a selector path for an arbitrary element, a requestAnimationFrame-based call scheduler.  |
-| `src/storage/custom-mask-store.js` | The only module that touches `chrome.storage` — persists which selectors the user picked, per page.                           |
-| `src/core/mask-target.js`          | `MaskTarget`: one element's masked/real state. Knows nothing about _why_ an element is tracked.                               |
-| `src/core/target-registry.js`      | `TargetRegistry`: finds and re-resolves every tracked element (built-in + user-picked) each tick.                             |
-| `src/picker/element-picker.js`     | `ElementPicker`: hover-highlight + click-to-pick interaction only. Has no idea what "picking" means — reports via a callback. |
-| `src/ui/toggle-button.js`          | `ToggleButton`: the eye-icon button's rendering only.                                                                         |
-| `src/content.js`                   | Composition root — wires the above together, owns the `masked` flag, the MutationObserver, and SPA-navigation reset.          |
-| `popup/`                           | The toolbar-icon popup; sends a `DKM_START_PICKER` message to the active tab's content script.                                |
+| File                                   | Responsibility                                                                                                                  |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `src/config.js`                        | Constants: the three built-in selectors, the panel selector, the mask string.                                                   |
+| `src/storage/mask-preference-store.js` | The only module that touches `localStorage` — remembers whether the user chose to reveal the values.                            |
+| `src/core/mask-target.js`              | `MaskTarget`: one element's masked/real state.                                                                                  |
+| `src/core/target-registry.js`          | `TargetRegistry`: finds and re-resolves the three built-in elements each tick (survives SPA re-renders that replace DOM nodes). |
+| `src/ui/toggle-button.js`              | `ToggleButton`: the eye-icon button's rendering only.                                                                           |
+| `src/content.js`                       | Composition root — wires the above together, owns the `masked` flag, the MutationObserver, and SPA-navigation re-resolution.    |
 
 ## Design notes
 
-- **Single Responsibility**: each module above does one thing — storage,
-  DOM resolution, one element's mask state, finding elements, the pick
-  interaction, or button rendering — so a change to one (e.g. swapping the
-  storage backend) doesn't ripple into the others.
-- **Open/Closed**: `TargetRegistry` is the one place that knows about
-  _sources_ of maskable elements (built-in vs. user-picked). Adding a third
-  source later means adding a method there, not touching `MaskTarget`,
-  the picker, or the toggle button.
-- **Dependency inversion**: everything that needs persistence depends on
-  `CustomMaskStore`'s small get/add/remove API, not on `chrome.storage`
-  directly — so the storage backend could change without touching
-  `TargetRegistry` or `content.js`.
-- The picker and the toggle button are deliberately "dumb": they only
-  render and report events. `content.js` is the only place that decides
-  what a click or a toggle _means_.
+- **Single responsibility**: storage, one element's mask state, finding
+  elements, and button rendering are each their own module, so a change
+  to one (e.g. swapping the storage backend) doesn't ripple into the
+  others.
+- **Dependency inversion**: `content.js` depends on
+  `MaskPreferenceStore`'s small get/set API, not on `localStorage`
+  directly — the storage backend could change without touching the
+  composition root.
+- The toggle button is deliberately "dumb": it only renders and reports
+  clicks. `content.js` is the only place that decides what a click means.
 
 ## Persistence
 
-User-picked elements are remembered per page (`location.origin +
-location.pathname`) as a best-effort CSS selector (prefers `id` /
-`data-testid`, falls back to an `nth-of-type` path) — never their text
-content. See [../PRIVACY.md](../PRIVACY.md).
+The show/hide choice is stored in `localStorage` under
+`dkm_masked_preference` (`"true"`/`"false"`), scoped to the
+`digikala.com` origin. Masked is the default — if nothing is stored yet,
+or storage is unavailable, the values start masked. Nothing else is
+persisted. See [../PRIVACY.md](../PRIVACY.md).

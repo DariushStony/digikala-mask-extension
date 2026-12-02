@@ -1,33 +1,22 @@
 {
   "manifest_version": 3,
   "name": "Digikala Value Mask",
-  "version": "0.2.0",
-  "description": "Masks your Digikala wallet balance, gold/silver value, and DigiCoin count by default, plus a picker to mask any element on any site, with a one-click toggle to reveal them all.",
+  "version": "0.3.0",
+  "description": "Masks your Digikala wallet balance, gold/silver value, and DigiCoin count by default, with a one-click toggle to reveal them. Your choice is remembered.",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
-  "action": {
-    "default_popup": "popup/popup.html",
-    "default_icon": {
-      "16": "icons/icon16.png",
-      "48": "icons/icon48.png",
-      "128": "icons/icon128.png"
-    }
-  },
-  "permissions": ["storage"],
   "content_scripts": [
     {
-      "matches": ["<all_urls>"],
+      "matches": ["https://www.digikala.com/profile/*"],
       "css": ["content.css"],
       "js": [
         "src/config.js",
-        "src/utils/dom.js",
-        "src/storage/custom-mask-store.js",
+        "src/storage/mask-preference-store.js",
         "src/core/mask-target.js",
         "src/core/target-registry.js",
-        "src/picker/element-picker.js",
         "src/ui/toggle-button.js",
         "src/content.js"
       ],

@@ -2,9 +2,9 @@
 
 Masks three financial values on your Digikala profile page
 (`https://www.digikala.com/profile/*`) by default — wallet balance,
-gold/silver digital value, DigiCoin count — plus an element picker
-(click the toolbar icon) to mask any other element on any site. One
-eye-icon toggle shows/hides everything at once.
+gold/silver digital value, DigiCoin count — with one eye-icon toggle to
+show/hide all three at once. Your choice is remembered (`localStorage`)
+across reloads; masked is the default until you choose otherwise.
 
 Nothing is collected or sent anywhere — see [PRIVACY.md](PRIVACY.md). See
 [docs/architecture.md](docs/architecture.md) for how it's put together.

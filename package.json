@@ -1,8 +1,8 @@
 {
   "name": "digikala-mask-extension",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
-  "description": "Masks financial values (and any other element you pick) on web pages, with a local-only, no-backend browser extension.",
+  "description": "Masks wallet balance, gold/silver value, and DigiCoin count on the Digikala profile page, with a local-only, no-backend browser extension.",
   "packageManager": "pnpm@12.23.0",
   "scripts": {
     "format": "prettier --write .",

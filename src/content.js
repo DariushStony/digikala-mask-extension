@@ -1,28 +1,19 @@
 /**
- * Composition root: wires the small modules above into the running
- * extension. This file owns no masking/picking logic itself — it only
- * creates the collaborators and connects their callbacks and events.
+ * Composition root: wires the modules above into the running extension.
+ * Owns the `masked` flag, the MutationObserver, and SPA-navigation
+ * handling; delegates everything else.
  */
 (function () {
   "use strict";
 
   var config = window.DKM.config;
-  var dom = window.DKM.dom;
   var TargetRegistry = window.DKM.TargetRegistry;
   var ToggleButton = window.DKM.ToggleButton;
-  var ElementPicker = window.DKM.ElementPicker;
+  var preferenceStore = window.DKM.MaskPreferenceStore;
 
-  var masked = true;
-  var registry = null;
+  var masked = preferenceStore.getMasked();
+  var registry = new TargetRegistry();
   var toggleButton = null;
-
-  function isOwnUiElement(el) {
-    return !!(
-      el &&
-      el.closest &&
-      el.closest(".dkm-toggle-btn, .dkm-picker-overlay, .dkm-picker-banner")
-    );
-  }
 
   function ensureToggleButton() {
     if (toggleButton && toggleButton.isMounted()) return;
@@ -31,8 +22,7 @@
     if (targets.length === 0) return;
 
     var anchor =
-      (config.isBuiltInPage(location.href) &&
-        document.querySelector(config.PANEL_SELECTOR)) ||
+      document.querySelector(config.PANEL_SELECTOR) ||
       targets[0].element.parentElement;
     if (!anchor) return;
 
@@ -55,32 +45,21 @@
 
   function onToggleClick() {
     masked = !masked;
+    preferenceStore.setMasked(masked);
     applyAll();
     toggleButton.setMaskedState(masked);
   }
 
-  function onElementPicked(el) {
-    if (!el || el === document.body || el === document.documentElement) return;
-
-    var existing = registry.findCustomTargetForElement(el);
-    if (existing) {
-      registry.removeCustomSelector(existing.selector);
-    } else {
-      registry.addCustomElement(el);
-    }
-    tick();
+  var tickScheduled = false;
+  function scheduleTick() {
+    if (tickScheduled) return;
+    tickScheduled = true;
+    requestAnimationFrame(function () {
+      tickScheduled = false;
+      tick();
+    });
   }
 
-  var picker = new ElementPicker({
-    onPick: onElementPicked,
-    isIgnored: isOwnUiElement,
-  });
-
-  chrome.runtime.onMessage.addListener(function (message) {
-    if (message && message.type === "DKM_START_PICKER") picker.start();
-  });
-
-  var scheduleTick = dom.createFrameScheduler(tick);
   var observer = new MutationObserver(scheduleTick);
   observer.observe(document.documentElement, {
     childList: true,
@@ -88,18 +67,15 @@
     characterData: true,
   });
 
-  function initForCurrentPage() {
-    registry = new TargetRegistry(config.pageKeyFor(location.href));
-    masked = true;
-    toggleButton = null;
-    registry.loadPersistedSelectors().then(tick);
-  }
-
+  // The 3 values live on an SPA route under /profile/*; re-resolve them
+  // on navigation without touching `masked` (that's the user's saved
+  // preference, not something navigation should reset).
   var lastPath = location.pathname;
   function checkPathChange() {
     if (location.pathname !== lastPath) {
       lastPath = location.pathname;
-      initForCurrentPage();
+      toggleButton = null;
+      tick();
     }
   }
   window.addEventListener("popstate", checkPathChange);
@@ -117,5 +93,5 @@
     return result;
   };
 
-  initForCurrentPage();
+  tick();
 })();
